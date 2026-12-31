@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home Finder</title><meta name="theme-color" content="#0b4f6c"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#eef4f6;color:#10242e}
+header{background:#0b4f6c;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+header h1{margin:0;font-size:20px}main{max-width:480px;margin:auto;padding:16px}h2{font-size:18px}
+button,input{font:inherit;width:100%;border-radius:12px;border:1px solid #b9cdd5;padding:14px;background:#fff;color:inherit;margin-bottom:10px}
+#back{width:auto;margin:0;padding:6px 12px}.card{padding:0;overflow:hidden;text-align:left}.card img{display:block;width:100%;aspect-ratio:1}.card span{display:block;padding:12px;font-weight:600}
+.go{background:#157347;color:#fff;border:0;font-weight:600}#err{color:#b00020}footer{text-align:center;padding:16px;font-size:13px}
+</style></head><body>
+<header><button id="back" aria-label="Back" hidden>←</button><h1>Home Finder</h1></header><main id="m"></main>
+<footer><a href="privacy.html">Privacy policy</a></footer>
+<script>
+const types=['Studio','1 Bedroom','Junior 1 Bedroom','1 + 1','2 Bedroom','2 Bedroom + Maid','3 Bedroom','3 Bedroom + Maid','4 Bedroom','5 Bedroom','Townhouse','Villa'];
+const places=['Dubai','Abu Dhabi City','Saadiyat Island','Yas Island','Al Reem Island','Al Raha Beach','Masdar City','Al Maryah Island','Hudayriyat Island','Ramhan Island','Fujairah','Other Abu Dhabi area'];
+const m=document.getElementById('m'),back=document.getElementById('back');
+let steps=[{k:'side'}];
+const get=k=>(steps.find(s=>s.k===k)||{}).v;
+function next(v,k){steps[steps.length-1].v=v;steps.push({k});draw()}
+back.onclick=()=>{steps.pop();draw()};
+function list(title,items,nextKey){m.innerHTML='<h2>'+title+'</h2>';items.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>next(t,nextKey);m.append(b)})}
+function draw(){const k=steps[steps.length-1].k,own=get('side')==='I have an apartment';back.hidden=steps.length<2;scrollTo(0,0);
+if(k==='side')list('What would you like to do?',['I want an apartment','I have an apartment'],'cat');
+else if(k==='cat'){if(own)list('Rent or sale?',['Rent','Sale'],'type');else{m.innerHTML='<h2>Choose a category</h2>';[['Off Plan','offplan'],['Rent','rent'],['Resale','resale']].forEach(([t,f])=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<img src="${f}.jpg" alt=""><span>${t}</span>`;b.onclick=()=>next(t,'place');m.append(b)})}}
+else if(k==='place')list('Choose a location',places,'type');
+else if(k==='type')list('Apartment type',types,'price');
+else{const label=own?(get('cat')==='Rent'?'Rent price (AED)':'Sale price (AED)'):'Your budget (AED)';
+m.innerHTML=`<form><h2><label for="a">${label}</label></h2><input id="a" inputmode="numeric" enterkeyhint="send"><p id="err" role="alert"></p><button class="go">Send on WhatsApp</button></form>`;
+m.querySelector('form').onsubmit=e=>{e.preventDefault();const n=Number(document.getElementById('a').value.replace(/[,\s]/g,''));
+if(!(n>0)){document.getElementById('err').textContent='Enter the amount in numbers, for example 85000';return}
+const t=[own?'I have an apartment. I am attaching details of my apartment.':'I want an apartment.','Category: '+get('cat'),get('place')?'Location: '+get('place'):'','Type: '+get('type'),label+': '+n.toLocaleString('en-US'),'May I know more details'].filter(Boolean).join('\n');
+location.href='https://wa.me/971526288912?text='+encodeURIComponent(t)}}}
+draw();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
